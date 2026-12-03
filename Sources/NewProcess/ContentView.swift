@@ -1,7 +1,5 @@
 import SwiftUI
 
-private enum Tab: String { case processes, events, research }
-
 private let timeFmt: DateFormatter = {
     let f = DateFormatter()
     f.dateFormat = "HH:mm:ss"
@@ -15,7 +13,8 @@ private let startFmt: DateFormatter = {
 
 struct ContentView: View {
     @EnvironmentObject var monitor: Monitor
-    @AppStorage("tab") private var tab = Tab.processes  // remembered between launches
+    @Binding var tab: Tab
+    let fontSize: CGFloat
     @State private var selection = Set<String>()
     @State private var eventSelection = Set<UUID>()
     @State private var sortOrder = [KeyPathComparator(\Row.started, order: .reverse)]
@@ -47,7 +46,7 @@ struct ContentView: View {
                 switch tab {
                 case .processes: processTable
                 case .events: eventTable
-                case .research: ResearchView(query: $researchQuery)
+                case .research: ResearchView(query: $researchQuery, fontSize: fontSize)
                 }
             }
             Divider()
@@ -112,8 +111,8 @@ struct ContentView: View {
     private var processTable: some View {
         Table(visibleRows, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("", sortUsing: KeyPathComparator(\Row.stateRank)) { r in
-                StateBadge(state: r.state)
-            }.width(48)
+                StateBadge(state: r.state, fontSize: fontSize - 2)
+            }.width(48 * fontSize / 13)
             TableColumn("PID", sortUsing: KeyPathComparator(\Row.pid)) { r in
                 Text(String(r.pid)).monospacedDigit().foregroundStyle(tint(r))
             }.width(min: 50, ideal: 62, max: 90)
@@ -129,11 +128,11 @@ struct ContentView: View {
             TableColumn("Command", sortUsing: KeyPathComparator(\Row.command)) { r in
                 Text(r.command)
                     .lineLimit(1).truncationMode(.middle)
-                    .strikethrough(r.state == .ended)
                     .foregroundStyle(tint(r))
                     .help(r.command)
             }
         }
+        .font(.system(size: fontSize))
         .contextMenu(forSelectionType: String.self) { ids in
             let picked = monitor.rows.filter { ids.contains($0.id) }
             if !picked.isEmpty {
@@ -157,11 +156,11 @@ struct ContentView: View {
     private var eventTable: some View {
         Table(visibleEvents, selection: $eventSelection) {
             TableColumn("Time") { e in Text(timeFmt.string(from: e.time)).monospacedDigit().foregroundStyle(.secondary) }
-                .width(70)
+                .width(70 * fontSize / 13)
             TableColumn("Event") { e in
                 Text(e.kind == .start ? "+ START" : "- END")
                     .bold().foregroundStyle(e.kind == .start ? Color.green : Color.orange)
-            }.width(70)
+            }.width(70 * fontSize / 13)
             TableColumn("PID") { e in Text(String(e.info.pid)).monospacedDigit() }.width(min: 50, ideal: 62, max: 90)
             TableColumn("PPID") { e in Text(String(e.info.ppid)).monospacedDigit().foregroundStyle(.secondary) }
                 .width(min: 50, ideal: 62, max: 90)
@@ -172,6 +171,7 @@ struct ContentView: View {
                 Text(e.info.command).lineLimit(1).truncationMode(.middle).help(e.info.command)
             }
         }
+        .font(.system(size: fontSize))
         .contextMenu(forSelectionType: UUID.self) { ids in
             let picked = monitor.events.filter { ids.contains($0.id) }
             if !picked.isEmpty {
@@ -214,10 +214,11 @@ struct ContentView: View {
 
 private struct StateBadge: View {
     let state: RowState
+    let fontSize: CGFloat
     var body: some View {
         switch state {
-        case .new: Text("NEW").font(.caption2.bold()).foregroundStyle(.green)
-        case .ended: Text("ENDED").font(.caption2.bold()).foregroundStyle(.orange)
+        case .new: Text("NEW").font(.system(size: fontSize, weight: .bold)).foregroundStyle(.green)
+        case .ended: Text("ENDED").font(.system(size: fontSize, weight: .bold)).foregroundStyle(.orange)
         case .running: Text("")
         }
     }

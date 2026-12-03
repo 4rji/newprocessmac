@@ -323,6 +323,7 @@ private let logTimeFmt: DateFormatter = {
 struct ResearchView: View {
     @EnvironmentObject var monitor: Monitor
     @Binding var query: String
+    let fontSize: CGFloat
     @StateObject private var model = ResearchModel()
     @State private var kind = "All"
     @State private var window = TimeWindow.all
@@ -363,6 +364,7 @@ struct ResearchView: View {
                     Text(e.detail).lineLimit(1).truncationMode(.middle).help(e.raw)
                 }
             }
+            .font(.system(size: fontSize))
             .contextMenu(forSelectionType: Int.self) { ids in
                 let picked = output.rows.filter { ids.contains($0.id) }
                 if !picked.isEmpty { rowMenu(picked) }

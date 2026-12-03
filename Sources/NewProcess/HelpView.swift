@@ -39,12 +39,14 @@ struct HelpView: View {
                     Text("NewProcess watches every process on this Mac once per second, shows what starts and what ends, and writes everything to a log file. It is the app version of the newprocessMac script.")
                         .fixedSize(horizontal: false, vertical: true)
 
+                    Text("Use ⌘+ or ⌘− to adjust the text size in all three tables.")
+
                     Section_(title: "The three views", content: [
-                        Entry(icon: "list.bullet", title: "Processes",
-                              text: "The live list of what is running right now. New processes show NEW in green for a few seconds. Processes that ended stay listed as ENDED (orange, struck through) for 5 minutes, then disappear. Click a column header to sort. Newest first is the default."),
-                        Entry(icon: "clock.arrow.circlepath", title: "Events",
+                        Entry(icon: "list.bullet", title: "Processes (⌘1)",
+                              text: "The live list of what is running right now. New processes show NEW in green for a few seconds. Processes that ended stay listed as ENDED (orange) for 5 minutes, then disappear. Click a column header to sort. Newest first is the default."),
+                        Entry(icon: "clock.arrow.circlepath", title: "Events (⌘2)",
                               text: "The history of this session, newest on top: one line each time a process STARTED (green) or ENDED (orange). Use it to see short-lived processes that already left the Processes list. It keeps the last 5000 events. The full history is in the log file."),
-                        Entry(icon: "doc.text.magnifyingglass", title: "Research",
+                        Entry(icon: "doc.text.magnifyingglass", title: "Research (⌘3)",
                               text: "Searches the log file, so you can look back at everything NewProcess recorded, including days ago and other sessions. Type in the search box: the text must appear as typed, in any part of the line (pid:123, ppid:123 and user:root match those fields exactly and can be combined with text), or switch on Regex for one regular expression. Narrow by event (START, END, KILL, HIDDEN, SCAN, MONITOR) and by time. Results show newest first, up to 5000, and update as you type. Right-click a row to copy it or to search its PID, parent or user. Under the search row, the Hide buttons work like grep -v: each one removes a kind of noise from the results (Apple system programs, Spotlight, XPC services, app helpers, shells, basic tools such as sleep and awk, or everything run by root). Type a word in the Hide box and press Return to hide every line that contains it, or right-click a row and choose Hide This Program. Click a hidden word to show it again, Show all to clear everything. The Apple button goes by where the program runs from (/System, /usr/bin, ...), not by its signature. Hiding only changes what you see here, never the log file. Live (on by default) follows the log: new lines appear within a second and go through the same search and Hide filters; switch it off to freeze the list while you read. Reload reads the file again; Open log file… searches another log, such as /var/log/newprocess.log (needs sudo to read)."),
                     ])
 
@@ -82,7 +84,7 @@ struct HelpView: View {
 
                     Section_(title: "Colors", content: [
                         Entry(icon: nil, title: "Green row / NEW", text: "Started in the last few seconds."),
-                        Entry(icon: nil, title: "Orange struck-through row / ENDED", text: "No longer running."),
+                        Entry(icon: nil, title: "Orange row / ENDED", text: "No longer running."),
                         Entry(icon: nil, title: "User in red", text: "The process runs as root. Green user: any other user."),
                     ])
 
